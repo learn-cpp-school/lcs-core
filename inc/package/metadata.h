@@ -1,0 +1,50 @@
+/**
+ * Required Notice: Copyright (c) 2026 Sébastien Schutz (DevTigerart)
+ *
+ * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+ */
+
+#ifndef METADATA_H
+#define METADATA_H
+
+#include "../../inc/package/metadata_entry.h"
+
+#include <cstdint>
+#include <utility>
+
+namespace Lcs::Core::Package
+{
+    /**
+     * @brief Represents package metadata.
+     */
+    class Metadata
+    {
+    public:
+        static Metadata ToMetadata(const uint8_t *buffer, std::size_t bufferLength, std::size_t &index);
+
+        Metadata() : m_entry()
+        {
+        }
+
+        Metadata &operator=(const Metadata &other);
+        Metadata(Metadata &&other);
+
+        void RefreshFamily();
+        void UpdateState(uint32_t identifier, State state);
+        void RefreshState();
+        const MetadataEntry &GetEntry() const & { return m_entry; }
+        MetadataEntry &GetMutableEntry() & { return m_entry; }
+
+    private:
+        Metadata(MetadataEntry &&entry) : m_entry(std::move(entry))
+        {
+        }
+
+        void UpdateState(MetadataEntry &entry, uint32_t identifier, State state);
+        void RefreshState(MetadataEntry &entry);
+
+        MetadataEntry m_entry; ///< Metadata root entry.
+    };
+}
+
+#endif

@@ -1,0 +1,121 @@
+/**
+ * Required Notice: Copyright (c) 2026 Sébastien Schutz (DevTigerart)
+ *
+ * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+ */
+{
+  "version": "2.0.0",
+  "inputs": [
+    {
+      "id": "compiler",
+      "type": "pickString",
+      "description": "Select a compiler",
+      "options": [
+        {
+          "label": "GCC",
+          "value": "g++"
+        }
+      ]
+    },
+    {
+      "id": "build",
+      "type": "pickString",
+      "description": "Select a compiler",
+      "options": [
+        {
+          "label": "Debug",
+          "value": "Debug"
+        },
+        {
+          "label": "Release",
+          "value": "Release"
+        }
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "label": "core/configure",
+      "type": "shell",
+      "command": "cmake",
+      "args": [
+        "-S",
+        "${workspaceFolder}",
+        "-B",
+        "${workspaceFolder}/build",
+        "-G",
+        "Ninja",
+        "-DCMAKE_CXX_COMPILER=${input:compiler}",
+        "-DCMAKE_BUILD_TYPE=${input:build}"
+      ],
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "core/build",
+      "type": "shell",
+      "command": "cmake",
+      "args": [
+        "--build",
+        "${workspaceFolder}/build",
+        "--target",
+        "lcs-core",
+        "--parallel",
+        "1",
+        "--",
+        "-k1"
+      ],
+      "group": "build",
+      "problemMatcher": [
+        "$gcc"
+      ]
+    },
+    {
+      "label": "core/build fast",
+      "type": "shell",
+      "command": "cmake",
+      "args": [
+        "--build",
+        "${workspaceFolder}/build",
+        "--target",
+        "lcs-core",
+        "-j8"
+      ],
+      "group": "build",
+      "problemMatcher": [
+        "$gcc"
+      ]
+    },
+    {
+      "label": "core/build from scratch",
+      "type": "shell",
+      "command": "cmake",
+      "args": [
+        "--build",
+        "${workspaceFolder}/build",
+        "--target",
+        "lcs-core"
+      ],
+      "dependsOn": [
+        "core/clean build",
+      ],
+      "group": "build",
+      "problemMatcher": [
+        "$gcc"
+      ]
+    },
+    {
+      "label": "core/clean build",
+      "type": "shell",
+      "command": "cmake",
+      "args": [
+        "--build",
+        "${workspaceFolder}/build",
+        "--target",
+        "clean"
+      ],
+      "group": "build",
+      "problemMatcher": []
+    }
+  ]
+}
