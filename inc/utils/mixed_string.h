@@ -183,12 +183,12 @@ namespace Lcs::Core::Utils
 
                 while (true)
                 {
-                    auto nextIndex = line.FindNextCleanSplit(index, length);
+                    const auto split = line.FindNextCleanSplit(index, length);
 
-                    result.push_back(line.Substring(index, nextIndex - index));
-                    if (nextIndex < contentLength)
+                    result.push_back(line.Substring(index, split.end - index));
+                    if (split.next < contentLength)
                     {
-                        index = nextIndex;
+                        index = split.next;
                     }
                     else
                     {
@@ -289,6 +289,15 @@ namespace Lcs::Core::Utils
         }
 
     private:
+        /**
+         * @brief Holds the split position details.
+         */
+        struct SplitPosition
+        {
+            std::size_t end;  ///< End position of the current chunk.
+            std::size_t next; ///< Start position of the next chunk.
+        };
+
         std::vector<std::string> SplitByCharacters(std::string text) const
         {
             std::vector<std::string> result;
@@ -319,7 +328,7 @@ namespace Lcs::Core::Utils
             return result;
         }
 
-        std::size_t FindNextCleanSplit(std::size_t pos, std::size_t length) const
+        SplitPosition FindNextCleanSplit(std::size_t pos, std::size_t length) const
         {
             const auto contentLength = Length();
             std::string nonText = " .,;";
@@ -354,7 +363,8 @@ namespace Lcs::Core::Utils
                         // Test length with word only
                         if (newLineLength > length)
                         {
-                            return pos + line.Length();
+                            const auto splitIndex = pos + line.Length();
+                            return {splitIndex, splitIndex};
                         }
                         else
                         {
@@ -368,19 +378,28 @@ namespace Lcs::Core::Utils
                                     --nonWordLength;
                                 }
 
-                                return pos + line.Length() + word.Length() + nonWordLength;
-                            }
-                            // Any other non-word, keep it
-                            else
-                            {
-                                auto nextIndex = pos + line.Length() + word.Length() + nonWord.Length();
+                                const auto endIndex = pos + line.Length() + word.Length() + nonWordLength;
+                                auto nextIndex = endIndex;
 
                                 while ((nextIndex < contentLength) && m_content[nextIndex].contains(std::string(" ")))
                                 {
                                     ++nextIndex;
                                 }
 
-                                return nextIndex;
+                                return {endIndex, nextIndex};
+                            }
+                            // Any other non-word, keep it
+                            else
+                            {
+                                const auto endIndex = pos + line.Length() + word.Length() + nonWord.Length();
+                                auto nextIndex = endIndex;
+
+                                while ((nextIndex < contentLength) && m_content[nextIndex].contains(std::string(" ")))
+                                {
+                                    ++nextIndex;
+                                }
+
+                                return {endIndex, nextIndex};
                             }
                         }
                     }
@@ -397,17 +416,19 @@ namespace Lcs::Core::Utils
             // If in a middle of a word, the word is not part of the clean split
             if (((pos + length) < contentLength) && !nonText.contains(m_content[pos + length]))
             {
-                return pos + line.Length();
+                const auto splitIndex = pos + line.Length();
+                return {splitIndex, splitIndex};
             }
 
-            auto nextIndex = pos + line.Length() + word.Length() + nonWord.Length();
+            const auto endIndex = pos + line.Length() + word.Length() + nonWord.Length();
+            auto nextIndex = endIndex;
 
             while ((nextIndex < contentLength) && m_content[nextIndex].contains(std::string(" ")))
             {
                 ++nextIndex;
             }
 
-            return nextIndex;
+            return {endIndex, nextIndex};
         }
 
         std::vector<std::string> m_content{}; ///< List of characters.
