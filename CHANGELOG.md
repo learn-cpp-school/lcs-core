@@ -2,10 +2,6 @@
 
 ## [x.x.x]
 
-### Added
-
-- Buidl pipeline
-
 ## [1.0.1]
 
 ### Fixed

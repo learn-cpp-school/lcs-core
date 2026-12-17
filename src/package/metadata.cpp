@@ -28,6 +28,29 @@ namespace Lcs::Core::Package
         RefreshState(m_entry);
     }
 
+    State Metadata::DetermineStateFromChidlren() const
+    {
+        return DetermineStateFromChidlren(m_entry);
+    }
+
+    std::vector<MetadataEntry *> Metadata::GetAllQuizzes(State state) &
+    {
+        std::vector<MetadataEntry *> list{};
+
+        GetAllQuizzes(state, list, m_entry);
+
+        return list;
+    }
+
+    std::vector<MetadataEntry *> Metadata::GetAllExercises(State state) &
+    {
+        std::vector<MetadataEntry *> list{};
+
+        GetAllExercises(state, list, m_entry);
+
+        return list;
+    }
+
     Metadata &Metadata::operator=(const Metadata &other)
     {
         m_entry = other.m_entry;
@@ -54,6 +77,46 @@ namespace Lcs::Core::Package
             {
                 UpdateState(child, identifier, state);
             }
+        }
+    }
+
+    State Metadata::DetermineStateFromChidlren(const MetadataEntry &entry) const
+    {
+        const auto &children = entry.GetChildren();
+
+        if (children.size() == 0U)
+        {
+            return entry.GetState();
+        }
+
+        auto areAllCompleted = true;
+        auto areAllNotCompleted = true;
+
+        for (auto &child : entry.GetChildren())
+        {
+            auto state = DetermineStateFromChidlren(child);
+
+            if (state != State::Completed)
+            {
+                areAllCompleted = false;
+            }
+            if (state != State::NotCompleted)
+            {
+                areAllNotCompleted = false;
+            }
+        }
+
+        if (areAllCompleted)
+        {
+            return State::Completed;
+        }
+        else if (areAllNotCompleted)
+        {
+            return State::NotCompleted;
+        }
+        else
+        {
+            return State::InProgress;
         }
     }
 
@@ -97,4 +160,41 @@ namespace Lcs::Core::Package
             }
         }
     }
+
+    void Metadata::GetAllQuizzes(State state, std::vector<MetadataEntry *> &list, MetadataEntry &entry) &
+    {
+        auto object = entry.RetrieveObject();
+
+        if (object != nullptr)
+        {
+            if (object->HasQuiz() && (state == entry.GetState()))
+            {
+                list.push_back(&entry);
+            }
+        }
+
+        for (auto &child : entry.GetMutableChildren())
+        {
+            GetAllQuizzes(state, list, child);
+        }
+    }
+
+    void Metadata::GetAllExercises(State state, std::vector<MetadataEntry *> &list, MetadataEntry &entry) &
+    {
+        auto object = entry.RetrieveObject();
+
+        if (object != nullptr)
+        {
+            if (object->HasExercise() && (state == entry.GetState()))
+            {
+                list.push_back(&entry);
+            }
+        }
+
+        for (auto &child : entry.GetMutableChildren())
+        {
+            GetAllExercises(state, list, child);
+        }
+    }
+
 }
